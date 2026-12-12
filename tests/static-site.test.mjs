@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
+import {mkdtemp,readFile,readdir,rm,cp,appendFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
 import {fixtureDb,payload,xg,team} from './helpers.mjs';import {importResource} from '../src/importer.mjs';import {prepareSite,writeSite} from '../src/static-site.mjs';import {createDataClient} from '../public/data-client.js';
 async function sample(){const db=await fixtureDb();await importResource(db,'xgoals',payload([xg(),xg({player_id:'OTHER-TEST',goals:0})]),{team});const site=await prepareSite(db,{team:'asa:'+team,generatedAt:'2026-12-12T12:00:00Z'});db.close();return site;}
 function transport(site,{offline=false,revisionMismatch=false}={}){const calls=[];return {calls,fetcher:async url=>{calls.push(url);const path=new URL(url).pathname.replace('/rsl/','');if(path==='data/manifest.json')return new Response(JSON.stringify(site.manifest),{headers:offline?{'X-RSL-Offline':'true'}:{}});const packet=site.packets.find(p=>p.path===path);return packet?new Response(JSON.stringify(revisionMismatch?{...packet.payload,revision:'wrong'}:packet.payload),{headers:offline?{'X-RSL-Offline':'true'}:{}}):new Response('missing',{status:404});}};}
@@ -9,3 +9,16 @@ test('static transport rejects admin operations, duplicate comparisons and unsup
 test('static packets are cached per revision, refreshed explicitly and never mixed',async()=>{const s=await sample(),t=transport(s),c=createDataClient({baseUrl:'https://example.invalid/rsl/',staticMode:true,fetcher:t.fetcher});await c.get('/api/snapshot');const n=t.calls.length;await c.get('/api/appearances');assert.equal(t.calls.length,n);c.refresh();await c.get('/api/snapshot');assert.ok(t.calls.length>n);const bad=transport(s,{revisionMismatch:true});await assert.rejects(createDataClient({baseUrl:'https://example.invalid/rsl/',staticMode:true,fetcher:bad.fetcher}).get('/api/snapshot'));assert.equal(bad.calls.length,4);});
 test('offline static data is explicitly reported and returned objects cannot mutate cached data',async()=>{const s=await sample(),t=transport(s,{offline:true}),c=createDataClient({baseUrl:'https://example.invalid/rsl/',staticMode:true,fetcher:t.fetcher});const d=await c.get('/api/snapshot');assert.equal(d.offline,true);d.data.players=[];assert.equal((await c.get('/api/snapshot')).data.players.length,2);});
 test('published output includes only browser assets and data, never the database or administration server',async()=>{const s=await sample(),dir=await mkdtemp(join(tmpdir(),'rsl-site-test-'));try{await writeSite(s,{output:join(dir,'out'),publicDirectory:fileURLToPath(new URL('../public',import.meta.url))});const names=await readdir(join(dir,'out'));assert.ok(!names.includes('src'));assert.ok(!names.includes('wrangler.jsonc'));assert.ok(!names.includes('rsl.sqlite'));const html=await readFile(join(dir,'out/index.html'),'utf8');assert.ok(html.includes('name="rsl-app-mode" content="static"'));assert.ok(!/src="\//.test(html));const manifest=JSON.parse(await readFile(join(dir,'out/manifest.webmanifest'),'utf8'));assert.equal(manifest.scope,'./');}finally{await rm(dir,{recursive:true,force:true});}});
+test('browser code updates invalidate cached assets while data-only builds keep their URLs stable',async()=>{
+  const site=await sample(),dir=await mkdtemp(join(tmpdir(),'rsl-asset-test-')),assets=join(dir,'public'),output=join(dir,'out');
+  try{
+    await cp(fileURLToPath(new URL('../public',import.meta.url)),assets,{recursive:true});
+    const build=async()=>{await writeSite(site,{output,publicDirectory:assets});return readFile(join(output,'index.html'),'utf8');};
+    const first=await build(),revision=first.match(/app\.js\?v=([a-f0-9]{16})/)[1];
+    const app=await readFile(join(output,'app.js'),'utf8'),worker=await readFile(join(output,'sw.js'),'utf8');
+    assert.ok(app.includes(`./data-client.js?v=${revision}`));assert.ok(app.includes(`./sw.js?v=${revision}`));
+    assert.ok(worker.includes(`./app.js?v=${revision}`));assert.ok(worker.includes(`free-v2-${revision}`));
+    site.manifest.generatedAt='2026-12-13T00:00:00Z';assert.equal(await build(),first);
+    await appendFile(join(assets,'data-client.js'),'\n// Changed transport version\n');assert.notEqual(await build(),first);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});

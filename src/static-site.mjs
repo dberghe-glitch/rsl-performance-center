@@ -1,4 +1,4 @@
-import {mkdir,readFile,writeFile,cp,rm} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {snapshot,appearanceData} from './analytics.mjs';
 import {RSL} from './metrics.mjs';
@@ -30,12 +30,17 @@ export async function prepareSite(db,{team=RSL,generatedAt=new Date().toISOStrin
 export async function writeSite(site,{output,publicDirectory}={}){
   const out=resolve(output),assets=resolve(publicDirectory);
   if(out===resolve(out,'..')||out===assets||assets.startsWith(out+'/'))throw new Error('Output directory must be separate from source assets and filesystem root');
+  const sources=await Promise.all(ASSETS.map(name=>readFile(join(assets,name),'utf8')));
+  const assetRevision=(await sha(JSON.stringify(sources))).slice(0,16);
+  const versionAssets=text=>text.replace(/(['"])\.\/(app\.js|data-client\.js|styles\.css|icon\.svg|manifest\.webmanifest|sw\.js)\1/g,(_,quote,name)=>`${quote}./${name}?v=${assetRevision}${quote}`);
   await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
-  for(const name of ASSETS){
+  for(const [index,name] of ASSETS.entries()){
+    let content=versionAssets(sources[index]);
     if(name==='index.html'){
-      const html=(await readFile(join(assets,name),'utf8')).replace('<head>','<head>\n  <meta name="rsl-app-mode" content="static">');
-      await writeFile(join(out,name),html);
-    }else await cp(join(assets,name),join(out,name));
+      content=content.replace('<head>','<head>\n  <meta name="rsl-app-mode" content="static">');
+    }
+    if(name==='sw.js')content=content.replace("CACHE=PREFIX+'free-v2'",`CACHE=PREFIX+'free-v2-${assetRevision}'`);
+    await writeFile(join(out,name),content);
   }
   await writeFile(join(out,'.nojekyll'),'');
   await mkdir(join(out,'data'),{recursive:true});
