@@ -1,5 +1,5 @@
 const PREFIX='rsl-performance:'+self.registration.scope+':',CACHE=PREFIX+'free-v2';
-const SHELL=['./','./app.js','./data-client.js','./styles.css','./icon.svg','./manifest.webmanifest'];
+const SHELL=['./','./app.js','./help.js','./data-client.js','./styles.css','./icon.svg','./manifest.webmanifest'];
 const scope=new URL(self.registration.scope);
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new URL(path,scope).href))));self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

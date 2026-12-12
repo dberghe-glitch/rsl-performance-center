@@ -70,3 +70,16 @@ GitHub CLI is authenticated as dberghe-glitch; the connected GitHub app uses jes
 Canonical source is /Users/derekvandenberghe/projects/RSL_PLAYER_PERFORMANCE_CENTER; this session's isolated checkout is /private/tmp/rsl-free-hosting. The canonical pre-migration database is preserved at backups/rsl-before-free-migration-20261212.sqlite and its server build at backups/server-build-before-free-20261212. The refreshed database and static output were copied to the canonical checkout after checking the original database had no intervening edits. Local preview is temporary and should be stopped at this checkpoint; no local collection scheduler is installed.
 
 Setup is complete. The local preview is stopped; GitHub handles scheduled checks. The canonical checkout tracks github/main. Next maintenance action: inspect Actions/source timestamps if the site reports stale collection or a run fails, and address the cause within the existing free limits. A successful scheduled check can have zero due jobs and does not imply a newly published source record. No further user setup input is required.
+
+
+## Help guide — December 12, 2026
+
+Derek requested a permanent Help page containing the chat walkthrough and phone setup steps. Implemented the #help route with shareable topic routes (#help/phone, #help/walkthrough, #help/glossary and #help/updates). The top bar and footer link to Help on every screen; the desktop sidebar also includes it. The phone bottom bar retains its six primary sections, with Help available in the top bar and footer.
+
+public/help.js contains iPhone Safari and Android Chrome installation steps with official support links, the full section-by-section tour, totals/per-90 explanations, stat definitions, rating limitations, free-source gaps, update cadence, stale-data guidance and offline behavior. The guide renders independently of successful statistical loading. Its links open the corresponding site screens, and topic links scroll to the matching section. Public assets and the service worker include the guide with content-versioned URLs. Help body text is 16 px and uses the established light/dark panel palette.
+
+Changed public/app.js, public/help.js, public/index.html, public/styles.css, public/sw.js, src/static-site.mjs, scripts/build.mjs and README.md. No dependency, paid feature, data import or billing change was added.
+
+Validation before publishing: all 46 tests, static build and free-profile size checks passed. Browser verified the Help route, iPhone/Android steps, topic scrolling, a walkthrough link to Squad, return through header/footer Help links, and light/dark rendering. At 320 px and 390 px the inspected pages had no page-wide overflow; the top Help button remained visible and separate from the breadcrumb. No browser console errors/warnings were observed. The viewport was restored. The local preview uses port 4183 and is temporary; stop it after publication verification.
+
+Publication checkpoint: reviewed source is ready to publish through the existing free workflow. Verify the resulting GitHub Actions run and actual live #help page, then record the run here and synchronize the canonical checkout at /Users/derekvandenberghe/projects/RSL_PLAYER_PERFORMANCE_CENTER. Keep the account's existing $0 paid-usage block in place.

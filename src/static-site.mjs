@@ -5,7 +5,7 @@ import {RSL} from './metrics.mjs';
 import {sha,rows} from './db.mjs';
 
 export const STATIC_SCHEMA=1;
-const ASSETS=['index.html','styles.css','app.js','data-client.js','icon.svg','manifest.webmanifest','sw.js'];
+const ASSETS=['index.html','styles.css','app.js','help.js','data-client.js','icon.svg','manifest.webmanifest','sw.js'];
 export async function prepareSite(db,{team=RSL,generatedAt=new Date().toISOString(),pipeline='local',budget=0}={}){
   if(budget!==0)throw new Error('This publishing profile has a zero-dollar budget');
   const seasons=await rows(db,'SELECT id FROM seasons ORDER BY start_date DESC');
@@ -32,7 +32,7 @@ export async function writeSite(site,{output,publicDirectory}={}){
   if(out===resolve(out,'..')||out===assets||assets.startsWith(out+'/'))throw new Error('Output directory must be separate from source assets and filesystem root');
   const sources=await Promise.all(ASSETS.map(name=>readFile(join(assets,name),'utf8')));
   const assetRevision=(await sha(JSON.stringify(sources))).slice(0,16);
-  const versionAssets=text=>text.replace(/(['"])\.\/(app\.js|data-client\.js|styles\.css|icon\.svg|manifest\.webmanifest|sw\.js)\1/g,(_,quote,name)=>`${quote}./${name}?v=${assetRevision}${quote}`);
+  const versionAssets=text=>text.replace(/(['"])\.\/(app\.js|help\.js|data-client\.js|styles\.css|icon\.svg|manifest\.webmanifest|sw\.js)\1/g,(_,quote,name)=>`${quote}./${name}?v=${assetRevision}${quote}`);
   await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
   for(const [index,name] of ASSETS.entries()){
     let content=versionAssets(sources[index]);

@@ -17,6 +17,7 @@ The site is live under dberghe-glitch, with roughly hourly cloud update checks. 
 - Two-to-four-player comparisons, radar charts and role applicability benchmarks.
 - Dark mode, a mobile layout and an installable PWA with clearly labeled cached offline records.
 - A coverage page explaining where data is missing and when it was collected.
+- A [Help page](https://dberghe-glitch.github.io/rsl-performance-center/#help) with iPhone/Android setup, a complete site walkthrough, stat definitions and update troubleshooting. Open Help in the top bar on every screen.
 
 Everyday screens focus on available statistics. Unavailable tackles, duels, detailed defense, injuries, confirmed lineups and third-party ratings are not offered as empty features. Source gaps remain documented, and absent values are never changed to zero. The custom rating is experimental and withheld when role-specific evidence or rated season minutes are insufficient.
 
