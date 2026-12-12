@@ -6,7 +6,7 @@ Derek subsequently chose the strictly free hobby profile. ASA is the only enable
 
 | Candidate | Finding and integration state | Evidence |
 | --- | --- | --- |
-| American Soccer Analysis | Connected. Public documented API; data CC BY-SA 4.0. No API key or subscription. Live 2026 RSL response successfully imported. Summary xG/xA, passing and goalkeeper coverage; no general tackles/duels/injury feed through these endpoints. | [API](https://app.americansocceranalysis.com/api/v1/__docs__/), [provider client and data license](https://american-soccer-analysis.github.io/itscalledsoccer-r/) |
+| American Soccer Analysis | Connected. Public documented API; data CC BY-SA 4.0. No API key or subscription. Live 2026 RSL response successfully imported. Summary xG/xA, passing, goalkeeper and raw Goals Added impact coverage; no general tackles/duels/injury feed through these endpoints. | [API](https://app.americansocceranalysis.com/api/v1/__docs__/), [provider client and data license](https://american-soccer-analysis.github.io/itscalledsoccer-r/) |
 | MLS official statistics | Official format/schedule reference. Automated statistical feed authorization not established; no private MLS/Opta endpoint used. | [2026 schedule](https://www.mlssoccer.com/news/mls-announces-2026-regular-season-schedule) |
 | RSL official | Club reference and local schedule PDF located. No authorized documented bulk API established. Official registered-roster/lineup reconciliation remains open. | [RSL](https://www.rsl.com/) |
 | FotMob | Not connected. Its public page explicitly disallows automatic services and systematic/regular use. No bypass or unofficial API request attempted. | [FotMob footer](https://www.fotmob.com/) |
@@ -25,7 +25,7 @@ The candidates other than ASA received a preliminary documentation/permission as
 
 ## ASA endpoints used
 
-`/mls/teams`, `/mls/players`, `/mls/games`, `/mls/players/xgoals`, `/mls/players/xpass`, `/mls/goalkeepers/xgoals`, under `https://app.americansocceranalysis.com/api/v1/`.
+`/mls/teams`, `/mls/players`, `/mls/games`, `/mls/players/xgoals`, `/mls/players/xpass`, `/mls/goalkeepers/xgoals`, `/mls/players/goals-added` and `/mls/goalkeepers/goals-added`, under `https://app.americansocceranalysis.com/api/v1/`.
 
 Player endpoints request `split_by_games=true`, `split_by_teams=true`, `split_by_seasons=true`. RSL ID: `a2lqR4JMr0`. The adapter preserves the string ID; no numeric coercion or name-based joins. Games use the explicit knockout flag or stage-filter binding to separate regular season and playoffs. Unknown stage is rejected. Date-range queries do not include a season filter because ASA forbids that combination.
 
@@ -42,3 +42,16 @@ Completeness measures known applicable fields over observed appearances. GK-spec
 ## Source priority and conflict handling
 
 ASA is the explicit default for overlapping metrics, then other source IDs in lexical order. Administrator overlays take priority and remain auditable. Distinct provider values and old raw revisions remain stored. Appearance responses include conflict details; profile source evidence surfaces the conflict count. Ratios and totals disclose partial coverage. Never combine two providers' named rating scales into a single provider rating.
+
+
+## Estimated impact integration — December 12, 2026
+
+Derek selected automatic estimated impact rather than verified error-to-shot attribution. The public Goals Added API supplied 538 RSL outfield appearances and the separate goalkeeper model supplied 37, matching all 575 existing 2026 appearances. Source bindings, archived raw hashes, all component values and original core statistics/ratings were checked by scripts/audit-impact.mjs; see IMPACT_AUDIT_2026.json.
+
+The integration uses goals_added_raw only. It does not treat goals_added_above_avg as net harm: a negative above-average value can accompany a positive raw contribution. Each match total is calculated only when all six applicable components are present. Missing or null components do not become zero, and unknown/duplicate action types reject the batch. Negative source values and published zeroes are retained. Source-model minutes are stored with each impact metric and do not overwrite appearance minutes/roles. Aggregated per-90 impact uses minutes with that metric available; incomplete coverage is marked. Original match and season rating calculations remain separate.
+
+Outfield categories: Dribbling, Fouling, Interrupting, Passing, Receiving and Shooting. Goalkeeper categories: Claiming, Fielding, Handling, Passing, Shotstopping and Sweeping. These are separate models and comparison fields; no g-minus, tracking-based defensive responsibility, actual error count or turnover-to-shot attribution is inferred. The shot endpoint was also inspected during research and did not supply the player responsible for a prior mistake. It is not part of the current collector.
+
+[ASA methodology](https://www.americansocceranalysis.com/home/2020/5/4/goals-added-deep-dive-methodology) explains the possession-value interpretation. The API's CC BY-SA 4.0 terms cover the imported published outputs; attribution and raw provenance remain intact. Published model values count as source availability in the coverage report, as xG does; availability does not establish model certainty.
+
+One initial historical-window request timed out; its failure/backoff history was preserved. The full-season seeds succeeded, and a later bounded retry imported the window successfully. Configured future-season queries returned successful empty arrays. The new resources participate in post-match checks and rotating historical reconciliation, with one-time per-season seed jobs. Completed seeds remain complete, and failed seeds retain their retry times. Existing per-run request caps and $0 hosting controls are unchanged.

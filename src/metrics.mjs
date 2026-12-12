@@ -1,3 +1,4 @@
+import {IMPACT_METRICS} from './impact-definitions.mjs';
 const groups = {
   General: ['minutes','starts','sub_appearances','goals','assists','xg','xa'],
   Passing: ['passes_attempted','passes_completed','passes_unsuccessful','pass_accuracy','forward_passes','backward_passes','progressive_passes','key_passes','through_balls','long_balls_attempted','long_balls_completed','crosses_attempted','crosses_completed','chances_created','big_chances_created','passes_final_third','passes_penalty_area','passes_over_expected'],
@@ -8,7 +9,8 @@ const groups = {
 };
 const labels={minutes:'Minutes (incl. added time)',assists:'Primary assists',xg:'Expected goals',xa:'Expected primary assists',pass_accuracy:'Pass accuracy',shooting_accuracy:'Shooting accuracy',passes_over_expected:'Passes completed above expected',xg_prevented:'Expected goals prevented',duel_win_pct:'Duels won %',save_pct:'Save percentage'};
 const ratios={pass_accuracy:['passes_completed','passes_attempted'],shooting_accuracy:['shots_on_target','shots'],conversion_rate:['goals','shots'],duel_win_pct:['duels_won','duels'],dribble_success:['dribbles_completed','dribbles_attempted'],tackle_success:['tackles_won','tackles_attempted'],save_pct:['saves','shots_faced'],long_ball_accuracy:['long_balls_completed','long_balls_attempted'],distribution_accuracy:['passes_completed','passes_attempted']};
-export const METRICS=Object.entries(groups).flatMap(([category,keys])=>keys.map(key=>({key,category,label:labels[key]||key.replaceAll('_',' ').replace(/^./,s=>s.toUpperCase()),ratio:ratios[key]||null,goalkeeper:category==='Goalkeeping'})));
+export const METRICS=[...Object.entries(groups).flatMap(([category,keys])=>keys.map(key=>({key,category,label:labels[key]||key.replaceAll('_',' ').replace(/^./,s=>s.toUpperCase()),ratio:ratios[key]||null,goalkeeper:category==='Goalkeeping'}))),...IMPACT_METRICS];
+export const applicable=(metric,position)=>!(metric.goalkeeper&&position!=='GK'||metric.outfield&&position==='GK');
 export const METRIC_KEYS=new Set(METRICS.map(m=>m.key));
 export const RSL='asa:a2lqR4JMr0';
 export function value(n,state='published',extra={}){return n!==null&&n!==undefined&&Number.isFinite(Number(n))?{value:Number(n),state,...extra}:{value:null,state:'unavailable',...extra};}
@@ -25,8 +27,11 @@ export function derive(stats,{goalkeeper=false}={}){
 export function aggregate(rows){
   const result={};
   for(const metric of METRICS.filter(x=>!x.ratio)){
-    const observed=rows.map(r=>r.stats?.[metric.key]).filter(x=>x?.value!=null);
-    result[metric.key]=observed.length?value(observed.reduce((a,x)=>a+x.value,0),observed.some(x=>x.state==='estimated')?'estimated':'calculated',{collected:observed.filter(x=>x.state!=='estimated').length,expected:rows.length,partial:observed.length<rows.length,sources:[...new Set(observed.map(x=>x.source).filter(Boolean))]}):{value:null,state:'unavailable',collected:0,expected:rows.length};
+    const eligible=rows.filter(r=>applicable(metric,r.position||r.primary_position));
+    const observed=eligible.map(r=>({row:r,stat:r.stats?.[metric.key]})).filter(x=>x.stat?.value!=null);
+    const modelMinutes=metric.modelled?{minutes:observed.reduce((n,x)=>n+(x.stat.minutes??x.row.minutes??x.row.stats?.minutes?.value??0),0)}:{};
+    const values=observed.map(x=>x.stat);
+    result[metric.key]=values.length?value(values.reduce((a,x)=>a+x.value,0),values.some(x=>x.state==='estimated')?'estimated':'calculated',{...modelMinutes,collected:values.filter(x=>x.state!=='estimated').length,expected:eligible.length,partial:values.length<eligible.length,sources:[...new Set(values.map(x=>x.source).filter(Boolean))]}):{value:null,state:eligible.length?'unavailable':'inapplicable',collected:0,expected:eligible.length,...modelMinutes};
   }
   const derived=derive(result);
   for(const m of METRICS.filter(x=>x.ratio)){
@@ -41,6 +46,7 @@ export function aggregate(rows){
 }
 export function displayValue(stat,minutes,mode='total',metric){
   if(stat?.value==null)return null;
-  if(mode==='per90'&&!METRICS.find(m=>m.key===metric)?.ratio&&metric!=='minutes')return minutes>0?stat.value*90/minutes:null;
+  const info=METRICS.find(m=>m.key===metric),denominator=info?.modelled?(stat.minutes??minutes):minutes;
+  if(mode==='per90'&&!info?.ratio&&metric!=='minutes')return denominator>0?stat.value*90/denominator:null;
   return stat.value;
 }

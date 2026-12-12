@@ -42,3 +42,6 @@ This project deliberately leaves out live-score guarantees, online administratio
 [Pages availability and limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [scheduled-workflow rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [official Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [ASA API and data license](https://american-soccer-analysis.github.io/itscalledsoccer-r/).
 
 The original server-hosting assessment is retained in `docs/history/DEPLOYMENT_SERVER_V0.1.md` as historical evidence, not an instruction to spend money.
+
+
+The estimated-impact addition uses the same free ASA source and existing request caps. Its outfield and goalkeeper resources are collected separately. One-time per-season seed jobs initialize history; post-match jobs and rotating reconciliation maintain it afterward. Successful empty future-season queries remain empty. No paid data source or cloud service was added. The current publisher remains within the 12 MB site and 40 MB SQL caps.

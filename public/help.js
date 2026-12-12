@@ -54,6 +54,9 @@ export function helpView(){return `
     <h3><a href="#squad">Squad</a></h3>
     <p>Browse recorded season participants, including players who later left the club. Search by name, filter by position, group players by position, and choose a statistic to sort. The statistic minimum and maximum boxes narrow the list further.</p>
     <p><strong>Totals</strong> shows accumulated production. <strong>Per 90</strong> adjusts counting statistics for playing time: two goals in 180 minutes becomes one goal per 90. Percentages remain percentages, and minutes remain actual minutes. ASA minutes include stoppage time.</p>
+    <h3>Estimated impact</h3>
+    <p>Open a player profile to find <strong>Estimated impact</strong>, or choose an impact statistic in Squad, Rankings or Compare. Positive values mean net modelled value gained; negative values mean net value lost, measured in goal units. Switch totals and Per 90 to compare playing time. The figures combine helpful and harmful actions and are separate from the custom rating and verified mistake counts.</p>
+    <p>ASA’s outfield model separates passing, receiving, carrying/dribbling, shooting, foul-related actions and defensive interventions. Goalkeepers use a separate model with their own fields. Per-90 impact uses minutes with that metric available; an asterisk marks partial coverage. On Rankings, the minimum becomes <strong>Min. impact minutes</strong> when an impact statistic is selected. Use <strong>Lowest first</strong> to explore negative values.</p>
     <h3>Player profiles</h3>
     <p>Tap any player’s name for their available identity information, position, appearances, minutes, goals, assists and custom rating when enough evidence exists. Explore the performance chart, match-by-match record, and available attacking and passing statistics. Goalkeepers have additional goalkeeper statistics.</p>
     <p>Tap a match to open its match center. Tap a statistic in the profile’s match-by-match table to inspect its source, evidence state and retrieval information.</p>
@@ -80,6 +83,7 @@ export function helpView(){return `
       <div><dt>Primary assists</dt><dd>The direct assists published by ASA, using its definition.</dd></div>
       <div><dt>Key passes</dt><dd>Passes that lead to a shot.</dd></div>
       <div><dt>Passes completed above expected</dt><dd>Completed passing compared with ASA’s model expectation. Positive values mean more completions than the model expected.</dd></div>
+      <div><dt>Impact (g+)</dt><dd>ASA Goals Added: estimated net goal value from on-ball actions. Positive indicates a gain and negative a loss. It combines good and bad actions; individual mistakes and resulting opponent shots are not linked by this data.</dd></div>
       <div><dt>Goalkeeper statistics</dt><dd>Available records include saves, shots faced, save percentage, conceded goals and ASA expected goals prevented. Read the source definitions in Methodology.</dd></div>
       <div><dt>— · unavailable</dt><dd>The connected source does not supply a usable value. Published zeroes appear as zero.</dd></div>
       <div><dt>* · partial coverage</dt><dd>The displayed statistic has incomplete observed coverage. Check the source evidence before comparing it.</dd></div>

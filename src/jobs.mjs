@@ -19,13 +19,16 @@ export async function planJobs(db,now=new Date(),team=RSL){
     for(const offset of [-2,-1,1,6,24]){
       const due=new Date(offset<0?kickoff+offset*3600_000:end+offset*3600_000).toISOString();
       const params={team,startDate:m.kickoff.slice(0,10),endDate:new Date(kickoff+86400_000).toISOString().slice(0,10)};
-      for(const resource of offset<0?['games']:['games','xgoals','xpass','goalkeepers'])tasks.push([`match:${m.id}:${offset}:${resource}:${team}`,resource,params,due]);
+      for(const resource of offset<0?['games']:['games','xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added'])tasks.push([`match:${m.id}:${offset}:${resource}:${team}`,resource,params,due]);
     }
   }
   // Nightly reconciliation includes older gaps/corrections via rotating historical day windows.
   const finished=await rows(db,"SELECT kickoff FROM matches WHERE (home_team_id=? OR away_team_id=?) AND status='finished' ORDER BY kickoff",[team,team]);
-  if(finished.length){const index=Math.floor(+now/86400_000)%finished.length;const start=finished[index].kickoff.slice(0,10);for(const resource of ['xgoals','xpass','goalkeepers'])tasks.push([`repair:${day}:${team}:${resource}`,resource,{team,startDate:start,endDate:new Date(Date.parse(start)+86400_000).toISOString().slice(0,10)},now.toISOString()]);}
-  await batch(db,tasks.map(([id,resource,params,due_at])=>{const[sql,args]=upsert('collection_jobs',{id,resource,params_json:JSON.stringify(params),due_at,status:'pending'},'id',['due_at','params_json']);return [sql+" WHERE collection_jobs.status='pending'",args];}));
+  if(finished.length){const index=Math.floor(+now/86400_000)%finished.length;const start=finished[index].kickoff.slice(0,10);for(const resource of ['xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added'])tasks.push([`repair:${day}:${team}:${resource}`,resource,{team,startDate:start,endDate:new Date(Date.parse(start)+86400_000).toISOString().slice(0,10)},now.toISOString()]);}
+  // Seed newly introduced impact families once for each configured season.
+  const seasons=await rows(db,'SELECT id FROM seasons');
+  for(const {id:season} of seasons)for(const resource of ['goals-added','goalkeeper-goals-added'])tasks.push([`impact-seed:v1:${team}:${season}:${resource}`,resource,{team,season},now.toISOString()]);
+  await batch(db,tasks.map(([id,resource,params,due_at])=>{const[sql,args]=upsert('collection_jobs',{id,resource,params_json:JSON.stringify(params),due_at,status:'pending'},'id',['due_at','params_json']);return [sql+" WHERE collection_jobs.status='pending'"+(id.startsWith('impact-seed:')?" AND collection_jobs.attempts=0":""),args];}));
   return tasks.length;
 }
 export async function runNextJob(db,{now=new Date(),fetcher=fetch}={}){
@@ -41,7 +44,7 @@ export async function runNextJob(db,{now=new Date(),fetcher=fetch}={}){
     const params=JSON.parse(job.params_json);let payload;
     try{payload=await retrieve(job.resource,params,fetcher);}catch(error){await recordFetchFailure(db,job.resource,error);throw error;}
     const imported=await importResource(db,job.resource,payload,params);
-    if(['xgoals','xpass','goalkeepers','players'].includes(job.resource))await refreshDerived(db);
+    if(['xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added','players'].includes(job.resource))await refreshDerived(db);
     await run(db,"UPDATE collection_jobs SET status='complete',completed_at=?,lease_until=NULL,lease_token=NULL WHERE id=? AND lease_token=?",[iso(),job.id,token]);
     return {status:'complete',...imported};
   }catch(error){

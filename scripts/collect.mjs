@@ -18,7 +18,7 @@ try{
       console.log(await importResource(db,resource,{text,records:JSON.parse(text),url:resourceUrl(resource,params),retrievedAt:new Date().toISOString()},params));
     }
   }else{
-    const tasks=[['teams',{}],...seasons.flatMap(season=>['games','xgoals','xpass','goalkeepers'].map(resource=>[resource,{team,season}])),['players',{}]];
+    const tasks=[['teams',{}],...seasons.flatMap(season=>['games','xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added'].map(resource=>[resource,{team,season}])),['players',{}]];
     for(const [resource,params]of tasks){
       let payload;
       try{payload=await retrieve(resource,params);}catch(error){await recordFetchFailure(db,resource,error);console.error(resource,params,error.message);process.exitCode=1;if([401,403,429].includes(error.status))break;await new Promise(r=>setTimeout(r,ASA.minimumIntervalMs));continue;}

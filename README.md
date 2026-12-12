@@ -13,6 +13,7 @@ The site is live under dberghe-glitch, with roughly hourly cloud update checks. 
 - Overview, goal/assist/passing leaders and recent goals/xG trends.
 - Grouped roster, player search, statistic filters, minimum-minute rankings and totals/per-90 views.
 - Player profiles, source evidence and game-by-game statistics.
+- Estimated impact from ASA Goals Added: signed components, totals/per-90 views, rankings and comparisons, with a separate goalkeeper model.
 - Match center with results, recorded RSL participants and their available statistics.
 - Two-to-four-player comparisons, radar charts and role applicability benchmarks.
 - A Share button with native phone sharing and a copy-link fallback.
@@ -51,11 +52,14 @@ node scripts/check-free-policy.mjs
 # Verification and backup:
 node --test tests/*.test.mjs
 node scripts/backup.mjs
+node scripts/audit-impact.mjs
 ```
 
 ## Current data
 
 The initial 2026 import contains **35 season participants, 34 regular-season matches, 3 playoff matches and 575 distinct appearances**. Regular season, playoffs and combined views remain separate. Departed players remain in the archive. Registered rosters, bench status, substitutions and injuries are not inferred from appearances.
+
+Estimated impact is available for all 575 recorded 2026 appearances: 538 outfield records and 37 goalkeeper records. Values use the published raw model components and combine helpful and harmful actions; they are separate from custom ratings and verified mistake counts. Impact per 90 uses minutes with that impact metric available, and partial coverage is marked. Explore it from Overview or open a player profile.
 
 Available data includes ASA expanded minutes (with stoppage time), goals, primary assists, xG/xA, shots/on-target shots, key passes, attempted/completed passes, passing accuracy and passes above expected. Goalkeepers add saves, shots faced, conceded goals and ASA expected goals prevented. Percentages require valid paired inputs; per-90 values disclose the expanded-minute denominator.
 

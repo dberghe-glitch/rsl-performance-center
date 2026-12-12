@@ -1,18 +1,20 @@
+import {normalizeImpact} from '../impact.mjs';
 import {value,derive} from '../metrics.mjs';
 export const ASA_BASE='https://app.americansocceranalysis.com/api/v1/';
 export const ASA={id:'asa',name:'American Soccer Analysis',license:'CC BY-SA 4.0',minimumIntervalMs:2000};
 export function resourceUrl(resource,params={}){
-  const allowed=['teams','players','games','xgoals','xpass','goalkeepers'];
+  const allowed=['teams','players','games','xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added'];
   if(!allowed.includes(resource))throw new Error('Unknown ASA resource');
-  const routes={xgoals:'players/xgoals',xpass:'players/xpass',goalkeepers:'goalkeepers/xgoals'};
+  const routes={xgoals:'players/xgoals',xpass:'players/xpass',goalkeepers:'goalkeepers/xgoals','goals-added':'players/goals-added','goalkeeper-goals-added':'goalkeepers/goals-added'};
   const url=new URL('mls/'+(routes[resource]||resource),ASA_BASE);
   if(!['players','teams'].includes(resource)){
+    if(['goals-added','goalkeeper-goals-added'].includes(resource)){url.searchParams.set('above_replacement','false');url.searchParams.set('minimum_minutes','0');}
     if(params.team)url.searchParams.set('team_id',params.team.replace(/^asa:/,''));
     if(params.season&&!params.startDate&&!params.endDate)url.searchParams.set('season_name',params.season);
     if(params.stage)url.searchParams.set('stage_name',params.stage);
     if(params.startDate)url.searchParams.set('start_date',params.startDate);
     if(params.endDate)url.searchParams.set('end_date',params.endDate);
-    if(['xgoals','xpass','goalkeepers'].includes(resource))for(const k of ['split_by_games','split_by_teams','split_by_seasons'])url.searchParams.set(k,'true');
+    if(['xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added'].includes(resource))for(const k of ['split_by_games','split_by_teams','split_by_seasons'])url.searchParams.set(k,'true');
   }
   return url.href;
 }
@@ -25,6 +27,7 @@ export async function retrieve(resource,params,fetcher=fetch){
   return {url,text,records,retrievedAt:new Date().toISOString()};
 }
 export function normalizeStats(resource,r){
+  if(['goals-added','goalkeeper-goals-added'].includes(resource))return normalizeImpact(resource,r);
   const stats={};const copy=(out,key)=>{if(Object.hasOwn(r,key))stats[out]=value(r[key]);};
   copy('minutes','minutes_played');
   if(resource==='xgoals')for(const [out,key]of Object.entries({shots:'shots',shots_on_target:'shots_on_target',goals:'goals',xg:'xgoals',key_passes:'key_passes',assists:'primary_assists',xa:'xassists'}))copy(out,key);

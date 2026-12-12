@@ -48,7 +48,7 @@ export async function importResource(db,resource,payload,params={}){
         commands.push(upsert('matches',{id:cid('match',r.game_id),season_id:season,competition_id:competition,home_team_id:cid('team',r.home_team_id),away_team_id:cid('team',r.away_team_id),kickoff:utc(r.date_time_utc),status,home_score:r.home_score??null,away_score:r.away_score??null,source_id:'asa',raw_id:rawId,source_updated_at:utc(r.last_updated_utc),expanded_minutes:r.expanded_minutes??null}));alias('match',r.game_id,cid('match',r.game_id));count++;
       }
     }
-    else if(['xgoals','xpass','goalkeepers'].includes(resource)){
+    else if(['xgoals','xpass','goalkeepers','goals-added','goalkeeper-goals-added'].includes(resource)){
       const games=new Map((await rows(db,'SELECT * FROM matches')).map(m=>[m.id,m]));
       const players=new Set((await rows(db,'SELECT id FROM players')).map(p=>p.id));
       const team=params.team?.replace(/^asa:/,'');
@@ -58,12 +58,12 @@ export async function importResource(db,resource,payload,params={}){
         const playerId=cid('player',r.player_id),matchId=cid('match',r.game_id),teamId=cid('team',r.team_id),game=games.get(matchId);
         if(!game)throw new Error('Statistics refer to an unknown match: '+r.game_id);
         if(game.home_team_id!==teamId&&game.away_team_id!==teamId)throw new Error('Statistics team does not participate in match');
-        if(!players.has(playerId)){commands.push(upsert('players',{id:playerId,name:'Name pending · '+r.player_id,position:resource==='goalkeepers'?'GK':r.general_position||null},'id',[]));players.add(playerId);alias('player',r.player_id,playerId);}
+        if(!players.has(playerId)){commands.push(upsert('players',{id:playerId,name:'Name pending · '+r.player_id,position:['goalkeepers','goalkeeper-goals-added'].includes(resource)?'GK':r.general_position||null},'id',[]));players.add(playerId);alias('player',r.player_id,playerId);}
         const appearanceId=playerId+'|'+matchId+'|'+teamId;
         const stats=normalizeStats(resource,r);
         commands.push(upsert('rosters',{team_id:teamId,player_id:playerId,season_id:game.season_id,first_seen:game.kickoff,last_seen:game.kickoff,source_id:'asa'},'team_id,player_id,season_id',[]));
         commands.push(['UPDATE rosters SET first_seen=MIN(first_seen,?),last_seen=MAX(last_seen,?) WHERE team_id=? AND player_id=? AND season_id=?',[game.kickoff,game.kickoff,teamId,playerId,game.season_id]]);
-        commands.push(upsert('player_appearances',{id:appearanceId,player_id:playerId,match_id:matchId,team_id:teamId,position:resource==='goalkeepers'?'GK':r.general_position||null,minutes:r.minutes_played??null,source_id:'asa',raw_id:rawId},'id',['position','minutes','raw_id']));
+        commands.push(upsert('player_appearances',{id:appearanceId,player_id:playerId,match_id:matchId,team_id:teamId,position:['goalkeepers','goalkeeper-goals-added'].includes(resource)?'GK':r.general_position||null,minutes:r.minutes_played??null,source_id:'asa',raw_id:rawId},'id',['goals-added','goalkeeper-goals-added'].includes(resource)?[]:['position','minutes','raw_id']));
         commands.push(upsert('player_match_statistics',{appearance_id:appearanceId,source_id:'asa',family:resource,values_json:JSON.stringify(stats),raw_id:rawId,retrieved_at:payload.retrievedAt},'appearance_id,source_id,family'));
         if(resource==='goalkeepers')commands.push(upsert('goalkeeper_statistics',{appearance_id:appearanceId,source_id:'asa',values_json:JSON.stringify(stats),raw_id:rawId,retrieved_at:payload.retrievedAt},'appearance_id,source_id'));
         count++;

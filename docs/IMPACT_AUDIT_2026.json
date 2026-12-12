@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-12T21:46:30.810Z",
+  "scope": {
+    "team": "asa:a2lqR4JMr0",
+    "season": "2026",
+    "competition": "combined"
+  },
+  "appearances": 575,
+  "modelFamilies": {
+    "goals-added": 538,
+    "goalkeeper-goals-added": 37
+  },
+  "sourceBindingsAndRawHashesVerified": true,
+  "sourceComponentValuesVerified": true,
+  "allAppearancesHaveApplicableImpact": true,
+  "coreObservationsAndRatingsUnchanged": true,
+  "baselineSHA256": "e9ea2d55d19cba3fc54cfd5f20dabf7366e33af34b5c456d47de42229c8f25fc",
+  "negativeMatchValues": {
+    "gplus_fouling": 194,
+    "gplus_passing": 243,
+    "gplus_total": 90,
+    "gplus_dribbling": 197,
+    "gplus_interrupting": 100,
+    "gk_gplus_sweeping": 11,
+    "gplus_receiving": 60,
+    "gk_gplus_shotstopping": 19,
+    "gk_gplus_total": 18,
+    "gk_gplus_fielding": 10,
+    "gk_gplus_handling": 13,
+    "gk_gplus_claiming": 4,
+    "gk_gplus_passing": 1
+  },
+  "fieldAvailabilityPercentage": 31.49939695655521,
+  "integrity": "ok",
+  "foreignKeyErrors": 0,
+  "pendingJobs": 0
+}
