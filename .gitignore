@@ -1,0 +1,12 @@
+.DS_Store
+._*
+.env
+.dev.vars
+node_modules/
+.wrangler/
+data/*.sqlite*
+backups/
+dist/
+evidence/
+research/
+*.log

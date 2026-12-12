@@ -1,0 +1,14 @@
+{
+  "source": "User's RSL 2026 schedule-release PDF, visually transcribed December 12, 2026",
+  "source_path": "/Users/derekvandenberghe/Downloads/2026_RSL_ScheduleRelease_Print_8x10__1_hunb7m.pdf",
+  "scope": "Published calendar dates, opponents and home/away only; kickoff times not independently reconciled",
+  "fixtures": [
+    ["02-21","VAN","away"],["02-28","SEA","home"],["03-07","ATL","away"],["03-14","ATX","home"],["03-22","SD","away"],["04-04","SKC","home"],["04-12","SEA","away"],["04-18","SD","home"],["04-22","MIA","home"],
+    ["04-26","LAG","away"],["05-02","POR","home"],["05-09","FCD","away"],["05-13","HOU","home"],["05-16","COL","home"],["05-23","MIN","away"],["07-22","LAFC","away"],["07-25","POR","away"],["08-01","STL","away"],
+    ["08-15","MIN","home"],["08-19","FCD","home"],["08-22","ORL","away"],["08-29","COL","away"],["09-05","LAFC","home"],["09-09","HOU","away"],["09-12","NYC","home"],["09-19","VAN","home"],["09-26","NER","home"],
+    ["10-10","PHI","away"],["10-14","SJE","home"],["10-17","SKC","away"],["10-24","STL","home"],["10-28","ATX","away"],["10-31","SJE","away"],["11-07","LAG","home"]
+  ],
+  "verified_changes": [
+    {"original_date":"04-12","new_date":"09-23","opponent":"SEA","venue":"away","source":"https://www.rsl.com/news/upcoming-real-salt-lake-match-at-seattle-sounders-fc-rescheduled"}
+  ]
+}

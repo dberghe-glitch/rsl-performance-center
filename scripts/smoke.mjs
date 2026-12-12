@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';import {writeFile} from 'node:fs/promises';
+const origin=process.argv[2]||'http://127.0.0.1:4174';
+const checks=[];
+const get=async(path)=>{const r=await fetch(origin+path);assert.equal(r.status,200,path);return r;};
+const health=await(await get('/api/health')).json();assert.equal(health.status,'ok');assert.equal(health.cloudUpdatesActive,false);checks.push('Health and disabled cloud scheduler');
+const regular=await(await get('/api/snapshot?season=2026&competition=regular')).json();assert.equal(regular.matches.length,34);assert.equal(regular.players.length,35);assert.equal(regular.coverage.playerMatchRecords,529);checks.push('Real 2026 regular-season snapshot: 34 games, 35 players, 529 appearances');
+const playoffs=await(await get('/api/snapshot?season=2026&competition=playoffs')).json();assert.equal(playoffs.matches.length,3);checks.push('Playoffs separated: 3 games');
+const combined=await(await get('/api/snapshot?season=2026&competition=combined')).json();assert.equal(combined.coverage.playerMatchRecords,575);checks.push('Combined scope: 575 appearances');
+const future=await(await get('/api/snapshot?season=2027')).json();assert.equal(future.players.length,0);checks.push('2027 honest empty response');
+const id=regular.players[0].id,player=await(await get('/api/players/'+encodeURIComponent(id)+'?season=2026')).json();assert.ok(player.matches.length>0);checks.push('Individual profile and game-by-game source records');
+const match=await(await get('/api/matches/'+encodeURIComponent(regular.matches[0].id))).json();assert.ok(match.appearances.length>=11);checks.push('Match center source participants');
+const compare=await(await get('/api/compare?ids='+regular.players.slice(0,2).map(p=>encodeURIComponent(p.id)).join(','))).json();assert.equal(compare.length,2);checks.push('Two-player comparison');
+const denied=await fetch(origin+'/api/admin/status');assert.equal(denied.status,401);assert.equal(denied.headers.get('Cache-Control'),'no-store');checks.push('Admin denied without credentials; no caching');
+const readonly=await fetch(origin+'/api/snapshot',{method:'POST'});assert.equal(readonly.status,405);checks.push('Public endpoint rejects mutation');
+const home=await get('/');assert.ok(home.headers.get('Content-Security-Policy')?.includes("script-src 'self'"));assert.ok((await home.text()).includes('Player Performance Center'));await get('/app.js');await get('/styles.css');await get('/manifest.webmanifest');checks.push('Static assets, CSP and PWA manifest');
+const result={checkedAt:new Date().toISOString(),environment:origin,scope:'Local runtime only; no public deployment or remote Cloudflare resource',checks,passed:checks.length};
+await writeFile(process.argv[3]||'docs/WORKER_VALIDATION.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));

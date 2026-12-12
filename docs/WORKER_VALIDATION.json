@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-12T19:58:53.750Z",
+  "environment": "http://127.0.0.1:4174",
+  "scope": "Local runtime only; no public deployment or remote Cloudflare resource",
+  "checks": [
+    "Health and disabled cloud scheduler",
+    "Real 2026 regular-season snapshot: 34 games, 35 players, 529 appearances",
+    "Playoffs separated: 3 games",
+    "Combined scope: 575 appearances",
+    "2027 honest empty response",
+    "Individual profile and game-by-game source records",
+    "Match center source participants",
+    "Two-player comparison",
+    "Admin denied without credentials; no caching",
+    "Public endpoint rejects mutation",
+    "Static assets, CSP and PWA manifest"
+  ],
+  "passed": 11
+}

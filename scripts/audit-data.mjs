@@ -1,0 +1,15 @@
+import {openDatabase} from '../src/local-db.mjs';import {readFile,writeFile} from 'node:fs/promises';import {snapshot} from '../src/analytics.mjs';import {sha} from '../src/db.mjs';
+const db=openDatabase(process.argv[2]||'data/rsl.sqlite');
+try{
+  const integrity=db.sqlite.prepare('PRAGMA integrity_check').get().integrity_check,foreignKeys=db.sqlite.prepare('PRAGMA foreign_key_check').all();
+  const stages={};for(const competition of ['regular','playoffs','combined']){const d=await snapshot(db,{team:'asa:a2lqR4JMr0',season:'2026',competition});stages[competition]={players:d.players.length,matches:d.matches.length,appearances:d.coverage.playerMatchRecords,fieldCoverage:d.coverage.percentage,collectedFields:d.coverage.collected,expectedObservedFields:d.coverage.expected,teamStats:d.teamStats,ratedPlayers:d.players.filter(p=>p.rating.value!=null).length,sourceCoverage:d.coverage.sources};}
+  const raw=db.sqlite.prepare('SELECT id,content_hash,body FROM raw_source_records').all();const badHashes=[];for(const r of raw)if(await sha(r.body)!==r.content_hash)badHashes.push(r.id);
+  const fixtures=JSON.parse(await readFile(new URL('../data/reference-schedule-2026.json',import.meta.url),'utf8'));
+  const matches=db.sqlite.prepare("SELECT m.*,h.abbreviation AS home_abbr,a.abbreviation AS away_abbr FROM matches m JOIN teams h ON h.id=m.home_team_id JOIN teams a ON a.id=m.away_team_id WHERE m.season_id='2026' AND m.competition_id='mls-regular'").all();
+  const localDate=s=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',month:'2-digit',day:'2-digit'}).format(new Date(s));
+  let direct=0,changed=0;const unmatched=[];
+  for(const[day,opponent,venue]of fixtures.fixtures){const change=fixtures.verified_changes.find(c=>c.original_date===day&&c.opponent===opponent&&c.venue===venue);const found=matches.find(m=>{const home=m.home_abbr==='RSL';return (home?'home':'away')===venue&&(home?m.away_abbr:m.home_abbr)===opponent&&localDate(m.kickoff)===(change?.new_date||day);});if(found)change?changed++:direct++;else unmatched.push({day,opponent,venue});}
+  const report={checkedAt:new Date().toISOString(),source:'American Soccer Analysis, CC BY-SA 4.0',integrity,foreignKeyViolations:foreignKeys.length,rawResponses:raw.length,rawHashFailures:badHashes,stages,scheduleReconciliation:{expected:fixtures.fixtures.length,directDateOpponentVenueMatches:direct,officiallyRescheduledMatches:changed,unmatched,scope:fixtures.scope,changeEvidence:fixtures.verified_changes},limitations:['Official registered roster/complete lineups not independently reconciled','Injury history and detailed defensive/duel statistics unavailable','Shootout scores and advancement not provided by this adapter; W/D/L uses imported match score','No 2027 or 2027–28 records returned by ASA','Remote Cloudflare execution not yet verified']};
+  await writeFile(process.argv[3]||'docs/DATA_AUDIT_2026.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+  if(integrity!=='ok'||foreignKeys.length||badHashes.length||unmatched.length)process.exitCode=1;
+}finally{db.close();}

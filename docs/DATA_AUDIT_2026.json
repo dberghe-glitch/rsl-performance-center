@@ -1,0 +1,117 @@
+{
+  "checkedAt": "2026-12-12T19:59:43.167Z",
+  "source": "American Soccer Analysis, CC BY-SA 4.0",
+  "integrity": "ok",
+  "foreignKeyViolations": 0,
+  "rawResponses": 15,
+  "rawHashFailures": [],
+  "stages": {
+    "regular": {
+      "players": 35,
+      "matches": 34,
+      "appearances": 529,
+      "fieldCoverage": 23.64066193853428,
+      "collectedFields": 7600,
+      "expectedObservedFields": 32148,
+      "teamStats": {
+        "played": 34,
+        "wins": 13,
+        "draws": 6,
+        "losses": 15,
+        "goalsFor": 53,
+        "goalsAgainst": 52,
+        "points": 45
+      },
+      "ratedPlayers": 15,
+      "sourceCoverage": [
+        {
+          "source_id": "asa",
+          "appearances": 529,
+          "collected": 7600,
+          "name": "American Soccer Analysis",
+          "expected": 32148,
+          "percentage": 23.64066193853428
+        }
+      ]
+    },
+    "playoffs": {
+      "players": 20,
+      "matches": 3,
+      "appearances": 46,
+      "fieldCoverage": 23.24749642346209,
+      "collectedFields": 650,
+      "expectedObservedFields": 2796,
+      "teamStats": {
+        "played": 3,
+        "wins": 0,
+        "draws": 1,
+        "losses": 2,
+        "goalsFor": 1,
+        "goalsAgainst": 4,
+        "points": null
+      },
+      "ratedPlayers": 7,
+      "sourceCoverage": [
+        {
+          "source_id": "asa",
+          "appearances": 46,
+          "collected": 650,
+          "name": "American Soccer Analysis",
+          "expected": 2796,
+          "percentage": 23.24749642346209
+        }
+      ]
+    },
+    "combined": {
+      "players": 35,
+      "matches": 37,
+      "appearances": 575,
+      "fieldCoverage": 23.609203296703296,
+      "collectedFields": 8250,
+      "expectedObservedFields": 34944,
+      "teamStats": {
+        "played": 37,
+        "wins": 13,
+        "draws": 7,
+        "losses": 17,
+        "goalsFor": 54,
+        "goalsAgainst": 56,
+        "points": null
+      },
+      "ratedPlayers": 15,
+      "sourceCoverage": [
+        {
+          "source_id": "asa",
+          "appearances": 575,
+          "collected": 8250,
+          "name": "American Soccer Analysis",
+          "expected": 34944,
+          "percentage": 23.609203296703296
+        }
+      ]
+    }
+  },
+  "scheduleReconciliation": {
+    "expected": 34,
+    "directDateOpponentVenueMatches": 33,
+    "officiallyRescheduledMatches": 1,
+    "unmatched": [],
+    "scope": "Published calendar dates, opponents and home/away only; kickoff times not independently reconciled",
+    "changeEvidence": [
+      {
+        "original_date": "04-12",
+        "new_date": "09-23",
+        "opponent": "SEA",
+        "venue": "away",
+        "source": "https://www.rsl.com/news/upcoming-real-salt-lake-match-at-seattle-sounders-fc-rescheduled"
+      }
+    ]
+  },
+  "limitations": [
+    "Official registered roster/complete lineups not independently reconciled",
+    "Injury history and detailed defensive/duel statistics unavailable",
+    "Shootout scores and advancement not provided by this adapter; W/D/L uses imported match score",
+    "No 2027 or 2027–28 records returned by ASA",
+    "Remote Cloudflare execution not yet verified"
+  ]
+}
