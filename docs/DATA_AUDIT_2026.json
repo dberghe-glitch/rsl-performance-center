@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-12T19:59:43.167Z",
+  "checkedAt": "2026-12-12T20:27:56.416Z",
   "source": "American Soccer Analysis, CC BY-SA 4.0",
   "integrity": "ok",
   "foreignKeyViolations": 0,
-  "rawResponses": 15,
+  "rawResponses": 19,
   "rawHashFailures": [],
   "stages": {
     "regular": {

@@ -1,48 +1,40 @@
-# Cloud deployment and recurring costs
+# Free publishing
 
-**No hosting resources, paid services, account creation or public deployment have been activated.** The checked-in configuration has no database ID, no cron triggers and `CLOUD_UPDATES_ACTIVE=false`.
+This is a hobby project with a **$0 spending limit**. Use GitHub Pages, a public repository, standard public-repository GitHub Actions runners and the free licensed ASA feed. Do not activate paid hosting, a paid statistics feed, an expiring paid trial or a custom domain purchase. Missing free data stays unavailable.
 
-The deployment target is a standard Cloudflare Worker with static assets and D1. Public visitors need only an ordinary HTTPS URL and do not need ChatGPT, Codex or database access. This target is independent of the local Mac and of Sites owner-only authentication. The Sites skill informed preparation and preview; no private Sites URL is offered as family access.
+## How the site works
 
-## Verified infrastructure assessment
+The browser loads small prepared JSON files and renders the dashboard, profiles, match statistics, rankings and comparisons. A Node 24 collection job runs in GitHub Actions, restores the persistent SQLite database from its SQL archive, retrieves bounded source updates, preserves the new archive in Git, prepares static files and publishes them to GitHub Pages. Your Mac can be off. Visitors need no GitHub, ChatGPT or Codex account.
 
-Pricing and limits checked December 12, 2026; these are current published limits, not a guarantee of future prices or measured remote performance.
+There is no hosted API server, cloud database, administrator login or website mutation endpoint in the preferred build. Local database tools remain available. The former Worker deployment is preserved in Git/history but is no longer the recommended path.
 
-| Option | Relevant limits and assessment |
-| --- | --- |
-| Cloudflare Workers Free | 100,000 requests/day; 10 ms CPU per HTTP request and per scheduled invocation. Static assets can be served separately. This app's JSON processing and derived analytics may exceed 10 ms; free production suitability is **not verified**. |
-| Cloudflare Workers Paid | Starts at $5/month/account; included request/CPU allowances, usage charges beyond them. Better headroom for ingestion/analytics. No paid plan has been enabled. |
-| Cloudflare D1 Free | 5 million rows read/day, 100,000 rows written/day, 5 GB total account storage, **500 MB per database**, 7-day Time Travel. Indexed queries and batched writes are used. Quota exhaustion can fail operations. |
-| Vercel Hobby | Legacy Cron Jobs limited to once/day and ±59-minute scheduling precision. That does not meet the requested post-match follow-up cadence. Pro or another scheduler would be needed. |
-| Supabase Free | 500 MB database, 5 GB egress; free projects may pause after one week of inactivity. Pro starts at $25/month. Attractive PostgreSQL alternative, but adds cost/components for this small SQLite/D1 implementation. |
-| GitHub Actions | Candidate external scheduler/backup runner, but schedules can be delayed; do not assume exact kickoff-relative execution or free unlimited private execution. Not configured or activated in this repository. |
+## Publication and activation
 
-Sources: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [D1 limits](https://developers.cloudflare.com/d1/platform/limits/), [Vercel scheduling](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing), [Supabase pricing](https://supabase.com/pricing), [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits).
+Derek selected **dberghe-glitch** as the owner of the public site and source on December 12, 2026. Intended repository: `dberghe-glitch/rsl-performance-center`. The hostname is not considered live until a successful Pages deployment returns a working URL.
 
-Expected family-scale baseline: **$0/month only if free CPU/quota checks pass; otherwise approximately $5/month Cloudflare Workers plus included D1 usage**, with metered overages possible. A custom domain is optional and priced separately. ASA requires no subscription. A second statistics feed may add a separate fee; API-Football currently lists $16/month Pro before tax, with MLS entitlement to verify. Nothing paid is authorized by this estimate.
+1. Keep Actions/Packages paid spending at **$0 with usage blocked at the limit**, or verify that the account has no payment method and therefore blocks overages. Do not increase a budget to make a failed build run. Personal-account billing settings may require the owner to sign in; do not infer them from a masked CLI token or a public account profile.
+2. Create the approved **public** repository under dberghe-glitch and push reviewed source. GitHub Pages on GitHub Free requires a public source repository. Do not put credentials, original personal files, SQLite journals or unrelated projects in it.
+3. In Settings → Pages, select **GitHub Actions** as the build source. Use the provided github.io address; no domain purchase is needed.
+4. After the zero-spend control is verified, set the repository Actions variable `RSL_FREE_PUBLISH_ENABLED=true`. The workflow refuses private repositories and remains skipped without this variable.
+5. Run **Free RSL dashboard** with workflow_dispatch. Verify the workflow, its data commit and the actual returned Pages URL. Then inspect mobile navigation, player/match pages, comparisons and data dates on that URL.
 
-## Deployment procedure after approval
+## Cost controls in code
 
-1. Obtain Derek's approval for the public URL, use of his Cloudflare account, and any paid plan. Authenticate through Cloudflare's normal login; never paste credentials into source or command arguments.
-2. Install the official Cloudflare Wrangler CLI in the approved development environment. The local app deliberately needs no packages; this CLI is deployment tooling only.
-3. Run `wrangler d1 create rsl-performance`, then replace `database_id` in `wrangler.jsonc` with the returned ID. Do not invent a database ID.
-4. Apply `wrangler d1 migrations apply rsl-performance --remote`.
-5. On an **empty** database, import `wrangler d1 execute rsl-performance --remote --file data/rsl-data.sql`. Take a backup before importing into any existing instance. The export is split so large raw responses do not create SQL statements above D1's 100 KB limit; all raw rows are under its 2 MB row limit.
-6. Set `ADMIN_TOKEN` through `wrangler secret put ADMIN_TOKEN` using a fresh random token of at least 32 characters. Set PUBLIC_ORIGIN to the intended HTTPS origin if desired. Never commit `.dev.vars` or real secrets.
-7. Run `node --test tests/*.test.mjs`, `node scripts/build.mjs`, and `wrangler deploy --dry-run`. Validate the remote D1 behavior and measure CPU in a non-public staging environment before calling the app production-ready. Wrangler 4.173.1 successfully bundled this app, applied its migration and imported the real SQL dataset into its local D1 emulator. Eleven HTTP smoke checks passed in the actual local Worker runtime. The live Cloudflare service, production CPU and account quotas remain unverified.
-8. Deploy with `wrangler deploy` only after approval. Verify `/api/health`, all routes, HTTPS, mobile, admin denials, actual D1 records, provider fetches and backup restoration. Record the real URL and version in PROGRESS.md.
-9. Enable the scheduled path only after quotas and runtime checks pass: `triggers.crons = ["*/5 * * * *", "0 8 * * *"]`, `CLOUD_UPDATES_ACTIVE = "true"`, then redeploy. Cron is UTC; 08:00 UTC is 1 a.m. Mountain Standard Time / 2 a.m. Mountain Daylight Time. It is intentionally not represented as a fixed local time year-round.
+- Only a standard `ubuntu-24.04` GitHub-hosted runner is configured, with a public-repository guard. No larger, private or self-hosted runner fallback is selected.
+- No dependency installation is required for the application, tests or build. Official checkout/setup/Pages actions are pinned to verified commit SHAs.
+- Each collection run makes at most eight requests by default, with a hard limit of twelve. ASA is the only permitted network provider in this profile. HTTP 429 and Retry-After block other queued requests until the provider permits them.
+- Website output must remain below **12 MB** and the SQL archive below **40 MB**, or publishing stops for review. There is no paid fallback.
+- The temporary Pages artifact uses one-day retention and is deleted after the deployment attempt. The committed SQL archive and deployed site remain. This keeps artifact storage small; it does not replace the account-level $0 spending control.
+- Runtime secrets are not published. The workflow uses only its short-lived, repository-scoped GitHub token for database commits, Pages deployment and cleanup of its own temporary artifact.
 
-## Automatic collection behavior
+## Update cadence and limitations
 
-The nightly planner discovers fixtures using a date range from 2026 through 550 days ahead, so it can encounter new season labels. It refreshes team/player metadata, queues kickoff-relative checks and rotates historical repair windows. Pre-match jobs refresh fixtures at two and one hours before kickoff. Post-match jobs fetch games, xG, passing and goalkeeper resources at approximately +1, +6 and +24 hours from the provider's expanded match duration (120-minute estimate when unavailable). One due job per five-minute trigger means the last of four resources normally runs about 15 minutes after the first, plus backlog/provider delays. This is approximate polling, not guaranteed real-time delivery.
+The workflow is scheduled at minute 17 of each hour. It processes due pre-match, post-match and nightly-maintenance jobs within the request budget, so updates are approximate and can arrive later than the +1/+6/+24-hour targets. GitHub may delay or drop scheduled jobs; public-repository schedules can be disabled after 60 days without repository activity. Successful data imports produce archive commits, but do not assume that these commits guarantee indefinite scheduler availability. The site shows actual collection/build dates and warns when collection is stale.
 
-Jobs have stable IDs, leases, attempt limits, backoff, Retry-After handling and failed-import records. Derived season statistics/custom ratings rebuild after statistical imports. Raw source changes are retained. Injuries, confirmed lineups and detailed event/substitution updates cannot run until a permitted adapter actually supplies them. Nightly repair is a rotating historical window, not a promise to re-download the whole archive every night.
+This project deliberately leaves out live-score guarantees, online administration, paid detailed-statistics feeds, injury histories and other data the free source does not supply. A lack of an injury record does not imply fitness. The source archive preserves departed players and original observations. The coverage page continues to disclose missing fields even though everyday screens show only useful available statistics.
 
-## Production limitations still requiring validation
+## Sources checked December 12, 2026
 
-Live Worker/D1 CPU, memory and query performance; provider responses from the chosen cloud region; hosted admin behavior; backup retention/external backup destination; observability alerts; future split-year ASA naming; job lateness under a full backlog; and source/correction withdrawal semantics. The current adapter upserts corrections but does not automatically tombstone a previously imported player-match record that disappears from a later source response. These are explicit follow-up checks, not presumed successes.
+[Pages availability and limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [scheduled-workflow rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [official Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [ASA API and data license](https://american-soccer-analysis.github.io/itscalledsoccer-r/).
 
-## Local runtime evidence
-
-`docs/WORKER_VALIDATION.json` records 11 successful local Worker/D1 HTTP checks. Wrangler 4.173.1 `deploy --dry-run` produced a roughly 49 KiB Worker bundle before final UI-only adjustments. An indicative five-run Node snapshot benchmark on this Mac averaged about 24 ms wall time / 34 ms process CPU; it is not a cloud CPU measurement, but it does not support claiming that a 10 ms free allowance is sufficient. Free production suitability remains unproven; prefer the $5/month option only after approval.
+The original server-hosting assessment is retained in `docs/history/DEPLOYMENT_SERVER_V0.1.md` as historical evidence, not an instruction to spend money.

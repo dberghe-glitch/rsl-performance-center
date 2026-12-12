@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import {writeFile} from 'node:fs/promises';import {createDataClient} from '../public/data-client.js';
+const base=process.argv[2]||'http://127.0.0.1:4183/rsl/',checks=[],client=createDataClient({baseUrl:base,staticMode:true});
+const get=async(path,competition='regular',season='2026')=>(await client.get(path,new URLSearchParams({season,competition}))).data;
+const home=await fetch(base);assert.equal(home.status,200);const html=await home.text();assert.ok(html.includes('name="rsl-app-mode" content="static"'));assert.ok(!/src="\//.test(html));checks.push('Relative browser assets and static mode under a subfolder');
+const d=await get('/api/snapshot');assert.equal(d.players.length,35);assert.equal(d.matches.length,34);assert.equal(d.coverage.playerMatchRecords,529);checks.push('Real 2026 roster and regular-season history');
+assert.equal((await get('/api/snapshot','playoffs')).matches.length,3);assert.equal((await get('/api/snapshot','combined')).coverage.playerMatchRecords,575);checks.push('Separate playoffs and combined scope');
+assert.equal((await get('/api/snapshot','regular','2027')).players.length,0);checks.push('Honest future-season empty state');
+const player=await get('/api/players/'+encodeURIComponent(d.players[0].id));assert.ok(player.matches.length);checks.push('Player profile and source match records from JSON');
+const match=await get('/api/matches/'+encodeURIComponent(d.matches[0].id));assert.ok(match.appearances.length>=11);checks.push('Match details from JSON');
+assert.equal((await get('/api/compare?ids='+d.players.slice(0,2).map(p=>encodeURIComponent(p.id)).join(','))).length,2);checks.push('Interactive comparison data');
+assert.ok(!d.metrics.some(m=>m.key==='tackles_won'));assert.ok(d.coverage.missing.some(m=>m.key==='tackles_won'));checks.push('Unsupported statistics hidden from filters and disclosed in coverage');
+assert.equal((await fetch(new URL('api/admin/status',base))).status,404);assert.equal((await fetch(base,{method:'POST'})).status,405);assert.equal((await fetch(new URL('data/rsl.sqlite',base))).status,404);checks.push('No hosted API, administrator endpoint or published database file');
+const health=await get('/api/health');assert.equal(health.budget,0);assert.equal(health.capabilities.paidServices,false);checks.push('Zero-dollar profile with no paid fallback');
+const report={checkedAt:new Date().toISOString(),environment:base,scope:'Static HTTP preview; independent of a database/API server',passed:checks.length,checks};await writeFile(process.argv[3]||'docs/FREE_VALIDATION.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

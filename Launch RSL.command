@@ -13,4 +13,5 @@ if [[ ! -f data/rsl.sqlite ]]; then
   "$RSL_NODE" scripts/restore.mjs data/rsl-data.sql data/rsl.sqlite
 fi
 print "Open http://127.0.0.1:4173 in your browser. Press Control-C to stop."
-exec "$RSL_NODE" scripts/dev.mjs
+"$RSL_NODE" scripts/build.mjs
+exec "$RSL_NODE" scripts/preview-static.mjs
