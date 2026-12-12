@@ -166,6 +166,38 @@ $('#season').value=state.season;$('#season').addEventListener('change',e=>{state
 document.querySelectorAll('[data-competition]').forEach(b=>b.addEventListener('click',()=>{state.competition=b.dataset.competition;refresh();}));
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
 $('#close-dialog').addEventListener('click',()=>$('#detail-dialog').close());
+
+// Share the public home address, including from local previews or filtered views.
+const siteShare={title:'RSL Player Performance Center',text:'A free Real Salt Lake stats dashboard. Open Help for phone setup.',url:'https://dberghe-glitch.github.io/rsl-performance-center/'};
+function showShareLink(){
+  $('#share-url').value=siteShare.url;
+  $('#share-status').textContent='Copy the link, then paste it into a message.';
+  if(!$('#share-dialog').open)$('#share-dialog').showModal();
+  $('#share-url').focus();$('#share-url').select();
+}
+$('#share-site').addEventListener('click',()=>{
+  $('#native-share').classList.toggle('hidden',typeof navigator.share!=='function');
+  showShareLink();
+});
+$('#native-share').addEventListener('click',async()=>{
+  const button=$('#native-share');button.disabled=true;
+  try{await navigator.share(siteShare);}
+  catch(error){if(error.name!=='AbortError')$('#share-status').textContent='Sharing is unavailable in this browser. Use Copy link or copy the website link above.';}
+  finally{button.disabled=false;}
+});
+$('#copy-site-link').addEventListener('click',async()=>{
+  const button=$('#copy-site-link');button.disabled=true;
+  try{
+    if(typeof navigator.clipboard?.writeText!=='function')throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(siteShare.url);
+    $('#share-status').textContent='Link copied. Paste it into a message to share the site.';
+  }catch{
+    $('#share-url').focus();$('#share-url').select();
+    $('#share-status').textContent='Select and copy the link above, then paste it into a message.';
+  }finally{button.disabled=false;}
+});
+$('#close-share').addEventListener('click',()=>$('#share-dialog').close());
+
 function theme(dark){document.documentElement.dataset.theme=dark?'dark':'light';$('#theme').innerHTML=icon(dark?'sun':'moon');}
 theme(readStore('rsl-dark',false));$('#theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';theme(dark);saveStore('rsl-dark',dark);});
 let installPrompt;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('#install').classList.remove('hidden');});$('#install').addEventListener('click',async()=>{await installPrompt?.prompt();$('#install').classList.add('hidden');});

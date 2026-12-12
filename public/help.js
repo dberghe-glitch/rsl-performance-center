@@ -99,6 +99,9 @@ export function helpView(){return `
     <p>Check the <strong>Collected</strong> date near the season controls and the source dates on <a href="#coverage">Data coverage</a>. Reconnect to the internet and reload the page, or close and reopen the Home Screen app. A new build can use the same records if the source has no updates. A warning appears when collection is more than two days old.</p>
     <h3>Can I use it offline?</h3>
     <p>Previously viewed records may be available from your browser’s cache. Cached data is labeled offline. Pages you have not loaded may need an internet connection; reconnect for fresh records.</p>
+    <h3>How do I share it with friends and family?</h3>
+    <p>Tap <strong>Share</strong> in the top bar on any screen. Choose <strong>Share with an app</strong> when available to open your device’s menu for Messages, Mail and other apps. Or choose <strong>Copy link</strong>, then paste it into your message. If copying is blocked, select and copy the displayed website link yourself.</p>
+    <p>The button shares the public home page. Friends need no account and can open <a href="#help/phone">Phone setup</a> to add it to their own Home Screen.</p>
     <h3>Does it cost anything?</h3>
     <p>Using and installing this site is free. Hosting and collection use the free setup, paid usage is blocked at $0, and features requiring paid data are left out. Visitors need no GitHub account or subscription.</p>
     <p><a href="#help">Back to the start of Help</a></p>

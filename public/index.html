@@ -17,7 +17,7 @@
     <div class="sidebar-bottom"><div class="club-mark">REAL SALT LAKE</div><p>For the love of the club.<br>Built for a closer look.</p><a href="#sources">Sources & methodology</a><span class="unofficial">Independent fan project</span></div>
   </aside>
   <div class="app-shell">
-    <header class="topbar"><div class="breadcrumb">REAL SALT LAKE <span>/</span> <span id="page-label">Overview</span></div><div class="top-actions"><a class="help-link" href="#help" aria-label="Help and phone setup">Help</a><button id="install" class="quiet hidden">Install app</button><button id="theme" class="icon-button" aria-label="Switch color theme"></button><a class="family-badge" href="#coverage">FAMILY EDITION</a></div></header>
+    <header class="topbar"><div class="breadcrumb">REAL SALT LAKE <span>/</span> <span id="page-label">Overview</span></div><div class="top-actions"><button id="share-site" class="help-link share-button" type="button" aria-label="Share this site" title="Share this site"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M7 8l5-5 5 5 M5 13v7h14v-7"/></svg><span>Share</span></button><a class="help-link" href="#help" aria-label="Help and phone setup">Help</a><button id="install" class="quiet hidden">Install app</button><button id="theme" class="icon-button" aria-label="Switch color theme"></button><a class="family-badge" href="#coverage">FAMILY EDITION</a></div></header>
     <main id="content" tabindex="-1">
       <div class="page-heading"><div><div class="eyebrow">REAL SALT LAKE · MLS</div><h1 id="page-title">The season, in focus.</h1><p id="page-description">Every player. Every match. A clearer picture.</p></div><div class="season-control"><label for="season">SEASON</label><select id="season"><option value="2026">2026</option><option value="2027">2027 Sprint</option><option value="2027-28">2027–28</option></select></div></div>
       <div class="scopebar"><div class="segmented" role="group" aria-label="Competition"><button data-competition="regular">Regular season</button><button data-competition="playoffs">Playoffs</button><button data-competition="combined">Combined</button></div><div class="sync-label" id="sync">Loading verified source records…</div></div>
@@ -26,6 +26,14 @@
     </main>
   </div>
   <dialog id="detail-dialog"><div id="dialog-content"></div><button id="close-dialog" class="button secondary">Close</button></dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title" aria-describedby="share-description">
+    <h2 id="share-title">Share the RSL Performance Center</h2>
+    <p id="share-description">Send this link to friends and family. They can use the site for free and find phone setup steps in Help.</p>
+    <label for="share-url">Website link</label>
+    <textarea id="share-url" class="share-url" rows="3" readonly spellcheck="false"></textarea>
+    <p id="share-status" role="status" aria-live="polite"></p>
+    <div class="share-actions"><button id="native-share" class="button secondary hidden" type="button">Share with an app</button><button id="copy-site-link" class="button" type="button">Copy link</button><button id="close-share" class="button secondary" type="button">Close</button></div>
+  </dialog>
   <div id="toast" role="status"></div>
 </body>
 </html>

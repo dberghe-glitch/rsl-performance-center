@@ -15,6 +15,7 @@ The site is live under dberghe-glitch, with roughly hourly cloud update checks. 
 - Player profiles, source evidence and game-by-game statistics.
 - Match center with results, recorded RSL participants and their available statistics.
 - Two-to-four-player comparisons, radar charts and role applicability benchmarks.
+- A Share button with native phone sharing and a copy-link fallback.
 - Dark mode, a mobile layout and an installable PWA with clearly labeled cached offline records.
 - A coverage page explaining where data is missing and when it was collected.
 - A [Help page](https://dberghe-glitch.github.io/rsl-performance-center/#help) with iPhone/Android setup, a complete site walkthrough, stat definitions and update troubleshooting. Open Help in the top bar on every screen.
