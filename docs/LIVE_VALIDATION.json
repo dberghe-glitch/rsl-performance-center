@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-12T20:44:43.549Z",
+  "environment": "https://dberghe-glitch.github.io/rsl-performance-center/",
+  "scope": "Static HTTP preview; independent of a database/API server",
+  "passed": 10,
+  "checks": [
+    "Relative browser assets and static mode under a subfolder",
+    "Real 2026 roster and regular-season history",
+    "Separate playoffs and combined scope",
+    "Honest future-season empty state",
+    "Player profile and source match records from JSON",
+    "Match details from JSON",
+    "Interactive comparison data",
+    "Unsupported statistics hidden from filters and disclosed in coverage",
+    "No hosted API, administrator endpoint or published database file",
+    "Zero-dollar profile with no paid fallback"
+  ]
+}

@@ -10,7 +10,9 @@ There is no hosted API server, cloud database, administrator login or website mu
 
 ## Publication and activation
 
-Derek selected **dberghe-glitch** as the owner of the public site and source on December 12, 2026. The [public repository](https://github.com/dberghe-glitch/rsl-performance-center) exists and the source is pushed. Its initial workflow correctly skipped because the activation variable is absent. The hostname is not considered live until a successful Pages deployment returns a working URL.
+Derek selected **dberghe-glitch** as the owner of the public site and source on December 12, 2026. The [public repository](https://github.com/dberghe-glitch/rsl-performance-center) and [HTTPS site](https://dberghe-glitch.github.io/rsl-performance-center/) are live. The account's existing Actions and Packages budgets both showed $0.00 with Usage blocked before activation; no spending setting was increased. Pages uses the workflow build source, HTTPS is enforced and RSL_FREE_PUBLISH_ENABLED=true. The [first real publishing run](https://github.com/dberghe-glitch/rsl-performance-center/actions/runs/49024011019) succeeded, including all tests, collection, archive export, deployment and temporary-artifact cleanup. The ten static HTTP checks also passed against the live address.
+
+The following steps document the setup for recovery or another approved account; this selected deployment is already activated.
 
 1. Keep Actions/Packages paid spending at **$0 with usage blocked at the limit**, or verify that the account has no payment method and therefore blocks overages. Do not increase a budget to make a failed build run. Personal-account billing settings may require the owner to sign in; do not infer them from a masked CLI token or a public account profile.
 2. Create the approved **public** repository under dberghe-glitch and push reviewed source. GitHub Pages on GitHub Free requires a public source repository. Do not put credentials, original personal files, SQLite journals or unrelated projects in it.
