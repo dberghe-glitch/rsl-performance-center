@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-12T20:44:43.549Z",
+  "checkedAt": "2026-12-12T20:50:23.360Z",
   "environment": "https://dberghe-glitch.github.io/rsl-performance-center/",
-  "scope": "Static HTTP preview; independent of a database/API server",
+  "scope": "Static HTTP website; independent of a database/API server",
   "passed": 10,
   "checks": [
     "Relative browser assets and static mode under a subfolder",

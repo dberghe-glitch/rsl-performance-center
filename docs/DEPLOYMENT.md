@@ -12,6 +12,8 @@ There is no hosted API server, cloud database, administrator login or website mu
 
 Derek selected **dberghe-glitch** as the owner of the public site and source on December 12, 2026. The [public repository](https://github.com/dberghe-glitch/rsl-performance-center) and [HTTPS site](https://dberghe-glitch.github.io/rsl-performance-center/) are live. The account's existing Actions and Packages budgets both showed $0.00 with Usage blocked before activation; no spending setting was increased. Pages uses the workflow build source, HTTPS is enforced and RSL_FREE_PUBLISH_ENABLED=true. The [first real publishing run](https://github.com/dberghe-glitch/rsl-performance-center/actions/runs/49024011019) succeeded, including all tests, collection, archive export, deployment and temporary-artifact cleanup. The ten static HTTP checks also passed against the live address.
 
+The [final application run](https://github.com/dberghe-glitch/rsl-performance-center/actions/runs/49024486308) also succeeded, including 46 tests, content-versioned browser assets, publishing and cleanup. The run-specific artifact list is empty afterward. Mobile browser checks and all ten live HTTP checks passed. See PROGRESS.md and docs/LIVE_VALIDATION.json for the handoff evidence.
+
 The following steps document the setup for recovery or another approved account; this selected deployment is already activated.
 
 1. Keep Actions/Packages paid spending at **$0 with usage blocked at the limit**, or verify that the account has no payment method and therefore blocks overages. Do not increase a budget to make a failed build run. Personal-account billing settings may require the owner to sign in; do not infer them from a masked CLI token or a public account profile.
