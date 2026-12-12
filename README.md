@@ -4,6 +4,8 @@ A free fan project for a closer look at Real Salt Lake: player statistics, match
 
 **Budget: $0.** Features that require payment are left out. The preferred host is GitHub Pages with scheduled GitHub Actions updates. Publishing status and the verified live URL are recorded in [PROGRESS.md](PROGRESS.md).
 
+The source is published at [dberghe-glitch/rsl-performance-center](https://github.com/dberghe-glitch/rsl-performance-center). Live-site activation is pending verification of the account's zero-paid-spending control; the website is not yet published.
+
 ## What is included
 
 - Overview, goal/assist/passing leaders and recent goals/xG trends.

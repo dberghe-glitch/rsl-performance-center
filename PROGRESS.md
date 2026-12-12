@@ -4,7 +4,7 @@
 
 Derek chose a strictly free hobby version and explicitly selected **dberghe-glitch** as the owner of the public website/source. Leave out paid features rather than adding charges. The original server implementation and handoff are preserved in Git and docs/history; they are no longer the preferred deployment path.
 
-Preferred architecture: static **GitHub Pages**, a **public** repository, standard GitHub Actions runners and the free licensed ASA feed. Budget is **$0** with no paid fallback. Intended repository: dberghe-glitch/rsl-performance-center. Publication/activation results are recorded below when actually verified.
+Preferred architecture: static **GitHub Pages**, a **public** repository, standard GitHub Actions runners and the free licensed ASA feed. Budget is **$0** with no paid fallback. Approved public source: [dberghe-glitch/rsl-performance-center](https://github.com/dberghe-glitch/rsl-performance-center). Publication/activation results are recorded below.
 
 ## Implemented changes
 
@@ -55,4 +55,10 @@ The initial server record is preserved in docs/history/PROGRESS_SERVER_V0.1.md. 
 
 ## Publication checkpoint
 
-Free source/build is complete and verified locally. The next step is to verify the selected GitHub account’s zero-paid-spending control, create/push the approved public repository, enable Pages and activate the guarded workflow. Record the real live URL and hosted run only after successful verification. Do not activate a paid service or increase a budget if GitHub rejects a free operation.
+Free source/build is complete and verified locally. The approved public repository was created under **dberghe-glitch** and main was pushed at 26401a5. Its initial [workflow run](https://github.com/dberghe-glitch/rsl-performance-center/actions/runs/49022922155) completed **skipped**, as intended: the activation variable is absent. No Pages deployment is claimed and no paid setting was enabled.
+
+GitHub CLI is authenticated as dberghe-glitch, but the connected GitHub app uses jessvdbpro. The chosen account's billing page is signed out in the browser. Personal billing budgets cannot be read using the available documented organization-only REST budgets API. Required next input: owner sign-in as dberghe-glitch in the prepared GitHub browser tab, then return control. Do not request or copy passwords/tokens into chat.
+
+After sign-in: verify an existing $0 hard stop (or no payment method with blocked overages), enable Pages with GitHub Actions as build source, set RSL_FREE_PUBLISH_ENABLED=true and dispatch free-site.yml. Monitor the actual hosted run, fix within the free profile, verify its returned Pages URL and inspect the live dashboard. Record the real live URL only after successful verification. Do not increase a budget if GitHub rejects a free operation.
+
+Canonical source is /Users/derekvandenberghe/projects/RSL_PLAYER_PERFORMANCE_CENTER; this session's isolated checkout is /private/tmp/rsl-free-hosting. The canonical pre-migration database is preserved at backups/rsl-before-free-migration-20261212.sqlite and its server build at backups/server-build-before-free-20261212. The refreshed database and static output were copied to the canonical checkout after checking the original database had no intervening edits. Local preview is temporary and should be stopped at this checkpoint; no local collection scheduler is installed.

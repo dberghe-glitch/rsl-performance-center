@@ -10,7 +10,7 @@ There is no hosted API server, cloud database, administrator login or website mu
 
 ## Publication and activation
 
-Derek selected **dberghe-glitch** as the owner of the public site and source on December 12, 2026. Intended repository: `dberghe-glitch/rsl-performance-center`. The hostname is not considered live until a successful Pages deployment returns a working URL.
+Derek selected **dberghe-glitch** as the owner of the public site and source on December 12, 2026. The [public repository](https://github.com/dberghe-glitch/rsl-performance-center) exists and the source is pushed. Its initial workflow correctly skipped because the activation variable is absent. The hostname is not considered live until a successful Pages deployment returns a working URL.
 
 1. Keep Actions/Packages paid spending at **$0 with usage blocked at the limit**, or verify that the account has no payment method and therefore blocks overages. Do not increase a budget to make a failed build run. Personal-account billing settings may require the owner to sign in; do not infer them from a masked CLI token or a public account profile.
 2. Create the approved **public** repository under dberghe-glitch and push reviewed source. GitHub Pages on GitHub Free requires a public source repository. Do not put credentials, original personal files, SQLite journals or unrelated projects in it.

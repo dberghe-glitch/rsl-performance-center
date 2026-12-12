@@ -1,4 +1,12 @@
-# Operations and recovery
+# Free-site operations and recovery
+
+The preferred production profile is GitHub Pages with bounded public-repository GitHub Actions collection. The budget is **$0**. Use only the free ASA feed and standard public runners. If free usage is blocked, keep the last good site; never raise a spending limit or enable a paid fallback. The former server operations are preserved in docs/history/OPERATIONS_SERVER_V0.1.md.
+
+## Publication and spending
+
+The approved public source is [dberghe-glitch/rsl-performance-center](https://github.com/dberghe-glitch/rsl-performance-center). PROGRESS.md records the observed deployment state. The workflow stays skipped until RSL_FREE_PUBLISH_ENABLED=true. Before activation, verify a $0 paid-spending hard stop or that the account has no payment method and blocks overages. CLI authentication does not expose this billing setting.
+
+Keep the selected repository public. The workflow enforces 12 MB of published files and a 40 MB SQL archive. Its temporary Pages artifact has one-day retention and is removed after the deployment attempt. Investigate cleanup failures; artifact cleanup supplements the billing hard stop. Do not introduce larger/private runners, paid APIs, custom domains or subscriptions.
 
 ## Local database
 
@@ -8,9 +16,11 @@ To verify a backup, compare its SHA-256 with the sidecar and open it in a new pa
 
 `node scripts/export.mjs` creates a portable SQL export after legitimate imports. Restore into a **new** database with `node scripts/restore.mjs data/rsl-data.sql /new/path/rsl.sqlite`. The restore script refuses an existing target. Export rows are in foreign-key dependency order; large raw JSON responses are appended in small SQL statements. Preserve DATA_LICENSE.md with copies.
 
-## Cloud database
+## Hosted persistence and recovery
 
-After deployment, D1's Time Travel provides the plan's recovery window (currently 7 days free / 30 days paid). That is not a substitute for a separate periodic export. Use the official D1 export tool to an approved private backup destination; credentials should be narrowly scoped. No external backup destination or scheduled backup has been created in this session.
+Git tracks data/rsl-data.sql, including normalized facts, licensed raw source revisions, retrieval dates, import history and queued jobs. Each hosted run restores fresh SQLite, imports bounded updates, exports and commits the archive before deploying browser assets. Visitors cannot edit the database. To recover, select a known good Git revision and restore its archive into a new database using the restore command above. Do not overwrite the only working database or discard newly imported history merely to roll back browser code.
+
+The deployed website contains only prepared JSON and browser assets. SQLite files, journals and local backups are not published. There is no active cloud database in this profile.
 
 ## Imports and diagnostics
 
@@ -18,12 +28,16 @@ After deployment, D1's Time Travel provides the plan's recovery window (currentl
 
 Provider corrections upsert the source's current normalized values while retaining raw revisions. Source records disappearing from a later response are not automatically withdrawn; reconcile removals before claiming exact historical parity. Matching player names do not merge identities. Original source files and unrelated work are untouched.
 
-## Security
+## Website security
 
-Public APIs are read-only. Administrator APIs require a random server-side bearer token of at least 32 characters, compare token digests, require same-origin mutations when an Origin header is present, use parameterized SQL, cap request bodies, and never cache admin responses. The browser token is memory-only. CSP restricts scripts/styles/connections to the app. Static asset `_headers` enforce the same policy when Cloudflare serves assets without invoking the Worker.
+There is no public administrator login, hosted mutation API or runtime secret. GitHub account security controls source changes and deployment. The workflow uses its short-lived repository token for archive commits, Pages publishing and cleanup of its own artifact. Never paste that token into the website or source. The HTML CSP restricts scripts/styles/connections to the app.
 
-Use HTTPS in production. Rotate the administrator token via the hosting provider's secret manager if compromised. No token is shipped or hardcoded, and admin access is disabled by default. This is a small single-administrator system; account recovery, multiple administrators and fine-grained roles would require a later identity provider.
+Use the HTTPS github.io address. Local server/admin code is retained for diagnostics and historical compatibility but is not deployed. Offline records are explicitly labeled; a cached snapshot is not fresh data.
 
 ## Maintenance
 
-Keep data license notices, provider definitions, expected-field denominators and competition formats current. Review quota/CPU metrics after activation. A successful scheduled invocation does not prove data completeness; inspect failure logs and source timestamps. Re-run tests after changing parsing, aggregation, permissions or scheduling. Record meaningful milestones and unresolved work in PROGRESS.md.
+The workflow checks roughly hourly, with eight source requests by default and a hard cap of twelve. ASA is the only permitted network provider. Due jobs, leases, retries and rate limits persist in the SQL archive. Inspect Actions logs and actual source timestamps; a successful build does not prove complete or new statistics. The site warns after two days without a successful collection.
+
+If an update fails, retain the last deployed site and correct the failing step within the free profile. Set RSL_FREE_PUBLISH_ENABLED=false to skip collection/publishing while leaving the current site available. Public schedules can be delayed or disabled after repository inactivity; do not promise live scores or an exact hourly deadline.
+
+Keep data licenses, provider definitions and competition formats current. Re-run relevant tests and build after changing parsing, aggregation, scheduling or publication. Record meaningful milestones and unresolved work in PROGRESS.md.

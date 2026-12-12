@@ -2,6 +2,8 @@
 
 Only American Soccer Analysis has a verified, implemented and exercised network adapter. Reachability alone is not permission. Unknown availability, coverage, price or redistribution terms are marked unknown and adapters remain disabled.
 
+Derek subsequently chose the strictly free hobby profile. ASA is the only enabled network source; paid-provider entries below are preserved research, not planned purchases or fallback integrations. Missing free data is omitted from everyday screens and retained in the coverage report.
+
 | Candidate | Finding and integration state | Evidence |
 | --- | --- | --- |
 | American Soccer Analysis | Connected. Public documented API; data CC BY-SA 4.0. No API key or subscription. Live 2026 RSL response successfully imported. Summary xG/xA, passing and goalkeeper coverage; no general tackles/duels/injury feed through these endpoints. | [API](https://app.americansocceranalysis.com/api/v1/__docs__/), [provider client and data license](https://american-soccer-analysis.github.io/itscalledsoccer-r/) |
